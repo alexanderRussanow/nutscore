@@ -12,4 +12,11 @@ The app uses relative paths so it also works from the repository's `/nutscore/` 
 
 Connect this GitHub repository to a Node-compatible web host that builds with `npm run build`, starts with `npm start`, and provides HTTPS. Add `AI_PROVIDER` and the matching provider key as host environment secrets. The existing Node server then serves the PWA and `/api/labels/extract` from the same origin, avoiding browser CORS configuration and keeping credentials out of GitHub and the phone.
 
-The repository does not yet have a production host or public app URL. After the Node host is chosen and configured, open its HTTPS URL in Android Chrome and use **Install app**. The app shell and saved product history work offline after first load; live AI extraction requires internet access.
+The repository does not yet have a production Node host or public app URL. This is why the phone currently shows **AI not connected**. There is no provider sign-in button: a Google or ChatGPT account login on the phone does not grant API access. To enable scanning with AI:
+
+1. Deploy this repository to a Node-compatible host that runs `npm run build` and `npm start`.
+2. In that host's private environment settings, set `AI_PROVIDER` to `google` or `openai`, then add the matching `GEMINI_API_KEY` or `OPENAI_API_KEY` secret. Do not paste the key into the app or commit it to GitHub.
+3. Open the host's HTTPS app URL on Android Chrome. The app checks `/api/status`; once the server sees the key, the badge shows the connected provider and **Read label with AI** is enabled after a photo is selected.
+4. Install that hosted app from Chrome if desired. The GitHub Pages URL remains a static manual-scoring preview and will continue to show AI as disconnected.
+
+The app shell and saved product history work offline after first load; live AI extraction requires internet access.

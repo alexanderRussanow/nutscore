@@ -17,6 +17,7 @@ const emptyProducts = document.querySelector("#empty-products");
 const clearProductsButton = document.querySelector("#clear-products");
 const storageError = document.querySelector("#storage-error");
 const providerBadge = document.querySelector("#provider-badge");
+const providerHelp = document.querySelector("#provider-help");
 const cameraStage = document.querySelector("#camera-stage");
 const cameraVideo = document.querySelector("#camera-video");
 const cameraError = document.querySelector("#camera-error");
@@ -59,6 +60,7 @@ async function updateAIStatus() {
   }
   providerBadge.textContent = aiProviderReady ? `${aiProviderName === "google" ? "Google" : "OpenAI"} connected` : "AI not connected";
   providerBadge.className = `provider-badge${aiProviderReady ? " ready" : " offline"}`;
+  providerHelp.hidden = aiProviderReady;
   readLabelButton.disabled = !aiProviderReady || !photoBlob;
   if (!aiProviderReady) aiMessage.textContent = "Camera works without AI. Connect Google or OpenAI on the server to read a photo; no image is sent while AI is disconnected.";
   else aiMessage.textContent = `Your photo stays on this device unless you tap “Read label with AI”. That sends it to ${aiProviderName === "google" ? "Google" : "OpenAI"} for extraction.`;

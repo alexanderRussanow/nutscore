@@ -7,7 +7,7 @@
     <meta name="description" content="Understand a packaged food's nutrition label with a transparent, category-aware nutrition score." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=6" />
+    <link rel="stylesheet" href="./styles.css?v=7" />
     <title>Nutscore — Nutrition, made clear</title>
   </head>
   <body>
@@ -45,6 +45,13 @@
           <div class="scan-actions"><button id="read-label" class="primary-button scan-primary" type="button" disabled>Read label with AI</button><button id="replace-photo" class="text-button" type="button">Take another photo</button></div>
         </div>
         <p id="ai-message" class="ai-message" role="status" aria-live="polite">Your photo stays on this device unless you choose “Read label with AI”. That sends it to the configured AI provider for extraction.</p>
+        <details id="provider-help" class="provider-help">
+          <summary>How to enable AI on a phone</summary>
+          <p>AI is not connected on this preview yet. GitHub Pages cannot run the Nutscore AI server. The app must be deployed to a Node host with HTTPS, then a provider and API key must be added in that host’s private environment settings.</p>
+          <p>Choose Google Gemini or OpenAI for the server. Your Google or ChatGPT sign-in on this phone does not connect the app, and the API key should never be entered into the app.</p>
+          <p>After the server is configured, open its HTTPS app address on your phone. The badge above will show the connected provider and photo reading will become available.</p>
+          <a href="https://github.com/alexanderRussanow/nutscore/blob/main/docs/HOSTING.md" target="_blank" rel="noreferrer">See the hosting setup guide</a>
+        </details>
         <button id="discard-extraction" class="text-button" type="button" hidden>Discard AI suggestions and enter manually</button>
         <div id="extraction-warning" class="extraction-warning" hidden></div>
         <p class="scan-privacy">The photo is not saved in your product history. Review every suggested value before calculating.</p>

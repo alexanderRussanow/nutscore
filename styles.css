@@ -48,6 +48,10 @@ h1 span { color: var(--green); }
 .photo-caption { padding: 11px 14px 0; background: white; color: #536258; font-size: 11px; line-height: 1.5; }
 .photo-stage .scan-actions { padding: 12px 14px 14px; background: white; }
 .ai-message { margin: 14px 0 0; color: #40574a; font-size: 12px; line-height: 1.55; }
+.provider-help { margin-top: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: #fbfcf9; color: #526359; font-size: 12px; line-height: 1.55; }
+.provider-help summary { color: var(--green-dark); font-weight: 700; cursor: pointer; }
+.provider-help p { margin: 10px 0 0; }
+.provider-help a { display: inline-block; margin-top: 10px; color: var(--green); font-weight: 700; }
 .scan-privacy { margin: 6px 0 0; color: #7e8a82; font-size: 10px; line-height: 1.5; }
 .ai-field-note { display: block; margin-top: 5px; color: #536d5b; font-size: 10px; line-height: 1.45; }
 .ai-field-note.low-confidence { color: #98631b; }
