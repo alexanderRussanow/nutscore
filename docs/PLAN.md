@@ -28,7 +28,8 @@
 - English, mobile-first nutrition form with category-aware required fields.
 - Show grade, display-band anchor, raw score, component points, and data-quality status.
 - Support install metadata and offline caching of the app shell.
-- Do not save or transmit product values.
+- Save products only after an explicit user action, in device-local IndexedDB.
+- Show saved history and support editing/deleting products while offline.
 
 ### 4. Method validation and product data contracts — in progress
 
@@ -45,6 +46,7 @@
 - Preserve the source and retrieval timestamp for each returned value.
 - Validate catalogue data through the engine's existing rules and keep missing values explicit.
 - Allow the user to confirm or correct a product match and nutrition panel.
+- Decide whether an optional account/cloud sync is needed; local device storage is the current default.
 
 ### 6. Camera and OCR — planned
 
@@ -52,6 +54,8 @@
 - Extract label fields with per-field confidence and units.
 - Require user review of uncertain values before scoring.
 - Keep OCR and any later AI assistance outside the deterministic scoring implementation.
+- Send images only through a server-side provider adapter after explicit user action; provider and backend are not selected yet.
+- Keep provider secrets off the PWA. OAuth2 for Nutscore account access is separate from AI API authentication.
 
 ### 7. Ingredient insights and NOVA — planned
 
@@ -67,4 +71,4 @@
 
 ## Current prototype boundary
 
-The app is currently a manual-entry PWA shell connected to the engine. It has no barcode catalogue, camera/OCR, account, cloud sync, product history, personalized health advice, or automatic NOVA classification.
+The app is currently a manual-entry PWA shell connected to the engine, with optional device-local product history. It has no barcode catalogue, camera/OCR, AI provider, account, cloud sync, personalized health advice, or automatic NOVA classification.

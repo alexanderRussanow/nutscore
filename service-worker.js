@@ -1,6 +1,6 @@
-const CACHE_NAME = "nutscore-shell-v1";
+const CACHE_NAME = "nutscore-shell-v2";
 const APP_FILES = [
-  "/", "/app.js", "/styles.css", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/dist/nutri-score.js", "/dist/types.js"
+  "/", "/app.js", "/product-store.js", "/styles.css", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/dist/nutri-score.js", "/dist/types.js"
 ];
 
 self.addEventListener("install", event => {

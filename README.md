@@ -7,8 +7,9 @@ An English-first, EU packaged-food nutrition engine and installable mobile PWA s
 - Implements the published Nutri-Score 2023 reference point method for general foods, cheese, red meat, fats/oils/nuts/seeds, and beverages.
 - Returns the category, component points, raw score, grade, status, calculation explanations, and algorithm version.
 - Keeps NOVA and ingredient interpretation outside the nutrition formula. They are not inferred by this engine.
-- Provides a mobile-first PWA shell that can be installed and used offline after its first load. Product data entered into the form is not stored or transmitted.
+- Provides a mobile-first PWA shell that can be installed and used offline after its first load. Products are saved only after an explicit action and remain in this device's IndexedDB.
 - Records the accepted architectural decisions and implementation sequence in [`docs/adr/`](docs/adr/) and [`docs/PLAN.md`](docs/PLAN.md).
+- Documents a provider-neutral AI label-reading boundary in [`docs/AI-INTEGRATION.md`](docs/AI-INTEGRATION.md); no AI service or cloud sync is active yet.
 - Documents the official-method cross-check, known formula correction, fixture provenance, and remaining calculator parity work in [`docs/METHOD-VALIDATION.md`](docs/METHOD-VALIDATION.md).
 - Uses packaged-food examples representative of EU labels (yogurt, wholegrain bread, cola, olive oil, cheese, and beef). Fixture values are illustrative, not product claims.
 
@@ -22,7 +23,7 @@ This project is independent and is not an official Nutri-Score service. It does 
 
 All inputs are per 100 g, except beverages per 100 ml. Missing fields are unknown, never treated as measured zero. The engine scores unfavorable component `N`, favorable component `P`, and combines them using category-specific rules from the reference method.
 
-- **General foods:** energy, saturated fat, sugars and salt form `N`; fibre, protein and fruit/vegetable/legume share form `P`. When `N ≥ 11`, protein is excluded unless the fruit/vegetable/legume component earns 5 points.
+- **General foods:** energy, saturated fat, sugars and salt form `N`; fibre, protein and fruit/vegetable/legume share form `P`. When `N ≥ 11`, protein is excluded.
 - **Cheese:** uses the general-food component tables; cheese is exempt from the `N ≥ 11` protein exclusion.
 - **Red meat:** general-food method, with protein points capped at 2.
 - **Fats, oils, nuts and seeds:** energy is replaced by energy from saturated fat (`saturated fat g × 37 kJ`), saturated fat points use the saturated-fat/total-fat ratio, and protein is excluded when `N ≥ 7`.
@@ -44,7 +45,8 @@ All nutrient amounts must be finite and non-negative. Current broad upper bounds
 - Reference-method grades compare products according to category rules; they do not represent meal quality, portion size, dietary pattern, allergies, or personal needs.
 - Category assignment, qualifying ingredients, and the ingredient-derived percentage are not inferred here. Incorrect classification can change a result materially.
 - A missing optional field yields a partial provisional calculation. Downstream UI must display its status and avoid presenting it as final.
-- `verified` currently means internally complete and valid input only, not verified provenance. The future scanner should track source, timestamp, OCR confidence, and user confirmation separately.
+- `verified` currently means internally complete and valid input only, not verified provenance. Saved manual entries record source, timestamp, and user confirmation; future OCR must also record confidence and evidence for each field.
+- Saved products remain on this device only. They are not synced and can be removed by clearing this browser's storage.
 - NOVA requires ingredient and processing evidence. It is deliberately absent from the Nutrition Score.
 - The fixed 0–100 anchors communicate grade bands only; they do not imply fine-grained precision.
 
@@ -60,7 +62,7 @@ npm test
 npm run typecheck
 ```
 
-Open `http://localhost:4173` after starting the local server. On Android Chrome, use the browser menu's **Install app** action after the first page load. The PWA currently supports manual entry only.
+Open `http://localhost:4173` after starting the local server. On Android Chrome, use the browser menu's **Install app** action after the first page load. The PWA supports manual entry, optional local history, and offline access after the first load.
 
 Use the library:
 

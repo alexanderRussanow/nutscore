@@ -1,6 +1,6 @@
 # ADR 0002: Start with a manual-entry installable PWA
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0003](0003-local-storage-and-ai-boundary.md)
 - **Date:** 2026-12-18
 
 ## Context

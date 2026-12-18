@@ -1,4 +1,5 @@
 import { calculateNutrition } from "/dist/nutri-score.js";
+import { clearProducts, deleteProduct, listProducts, saveProduct } from "/product-store.js";
 
 const form = document.querySelector("#nutrition-form");
 const categoryField = form.elements.category;
@@ -9,12 +10,19 @@ const waterHint = document.querySelector("#water-hint");
 const resultPanel = document.querySelector("#result");
 const formError = document.querySelector("#form-error");
 const installButton = document.querySelector("#install-button");
+const saveButton = document.querySelector("#save-product");
+const saveMessage = document.querySelector("#save-message");
+const productList = document.querySelector("#product-list");
+const emptyProducts = document.querySelector("#empty-products");
+const clearProductsButton = document.querySelector("#clear-products");
+const storageError = document.querySelector("#storage-error");
 const names = {
   energy: "Energy", energyFromSaturatedFat: "Energy from saturated fat", saturatedFat: "Saturated fat", saturatedFatRatio: "Saturated fat ratio",
   sugars: "Sugars", salt: "Salt", nonNutritiveSweetener: "Non-nutritive sweetener", protein: "Protein", fibre: "Fibre", fruitVegetableLegume: "Fruit, vegetables and legumes"
 };
 const gradeCopy = { A: "Highest grade in this category", B: "Very good within this category", C: "Mid-range within this category", D: "Lower grade within this category", E: "Lowest grade in this category" };
 let pendingInstall = null;
+let lastCalculated = null;
 
 function syncCategory() {
   const category = categoryField.value;
@@ -129,7 +137,91 @@ form.addEventListener("submit", event => {
   input.containsNonNutritiveSweetener = form.elements.containsNonNutritiveSweetener.checked;
   input.isWater = form.elements.isWater.checked;
   const result = calculateNutrition(input);
+  lastCalculated = { name: productName, category: categoryField.value, nutrients: input, result };
+  saveButton.hidden = result.rawScore === undefined;
+  saveMessage.textContent = "";
   showResult(result, productName);
+});
+
+function categoryName(category) {
+  return ({ general_food: "Food", cheese: "Cheese", red_meat: "Red meat", fats_oils_nuts_seeds: "Fats, oils, nuts and seeds", beverage: "Beverage" })[category] ?? category;
+}
+
+async function refreshProducts() {
+  try {
+    const records = await listProducts();
+    productList.replaceChildren();
+    emptyProducts.hidden = records.length > 0;
+    clearProductsButton.hidden = records.length === 0;
+    for (const record of records) {
+      const row = document.createElement("li");
+      const info = document.createElement("div");
+      info.className = "product-info";
+      const name = document.createElement("strong");
+      name.textContent = record.name;
+      const meta = document.createElement("small");
+      meta.textContent = `${categoryName(record.category)} · Saved ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(record.savedAt))}`;
+      info.append(name, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "product-actions";
+      const grade = document.createElement("span");
+      grade.className = "product-grade";
+      grade.textContent = record.result.grade ? `Grade ${record.result.grade}` : "No grade";
+      const load = document.createElement("button");
+      load.type = "button";
+      load.textContent = "Edit";
+      load.setAttribute("aria-label", `Edit ${record.name}`);
+      load.addEventListener("click", () => {
+        document.querySelector("#product-name").value = record.name === "Unnamed product" ? "" : record.name;
+        categoryField.value = record.category;
+        for (const field of ["energyKj", "totalFatG", "saturatedFatG", "sugarsG", "carbohydratesG", "proteinG", "saltG", "fibreG", "fruitVegetableLegumePercent"]) {
+          form.elements[field].value = record.nutrients[field] ?? "";
+        }
+        form.elements.containsNonNutritiveSweetener.checked = record.nutrients.containsNonNutritiveSweetener === true;
+        waterField.checked = record.nutrients.isWater === true;
+        syncCategory();
+        resultPanel.hidden = true;
+        document.querySelector("#form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${record.name}`);
+      remove.addEventListener("click", async () => {
+        try { await deleteProduct(record.id); await refreshProducts(); }
+        catch (error) { showStorageError(error); }
+      });
+      actions.append(grade, load, remove);
+      row.append(info, actions);
+      productList.append(row);
+    }
+  } catch (error) {
+    showStorageError(error);
+  }
+}
+
+function showStorageError(error) {
+  storageError.textContent = error instanceof Error ? error.message : "Could not access local product storage.";
+  storageError.hidden = false;
+}
+
+saveButton.addEventListener("click", async () => {
+  if (!lastCalculated) return;
+  saveButton.disabled = true;
+  try {
+    const saved = await saveProduct(lastCalculated);
+    saveMessage.textContent = `${saved.name} saved on this device.`;
+    storageError.hidden = true;
+    await refreshProducts();
+  } catch (error) { showStorageError(error); }
+  finally { saveButton.disabled = false; }
+});
+
+clearProductsButton.addEventListener("click", async () => {
+  if (!window.confirm("Delete all saved products from this device?")) return;
+  try { await clearProducts(); storageError.hidden = true; await refreshProducts(); }
+  catch (error) { showStorageError(error); }
 });
 
 document.querySelector("#edit-button").addEventListener("click", () => {
@@ -150,4 +242,5 @@ installButton.addEventListener("click", async () => {
 });
 
 syncCategory();
+refreshProducts();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});

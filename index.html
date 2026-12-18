@@ -111,7 +111,7 @@
 
           <div id="form-error" class="form-error" role="alert" hidden></div>
           <button class="primary-button" type="submit">Calculate nutrition result <span aria-hidden="true">→</span></button>
-          <p class="privacy-note">Your entries stay in this browser session and are not uploaded or saved.</p>
+          <p class="privacy-note">Results are not saved automatically. Save a product to keep it on this device for offline access.</p>
         </form>
       </section>
 
@@ -132,6 +132,7 @@
           <div class="score-block"><strong id="score-value">—</strong><span>/100</span><small>Grade band</small></div>
         </div>
         <div id="status-banner" class="status-banner"></div>
+        <div class="result-actions"><button id="save-product" class="secondary-button" type="button">Save product on this device</button><span id="save-message" role="status" aria-live="polite"></span></div>
         <div id="result-errors" class="result-errors" hidden></div>
         <div id="result-details" class="result-details" hidden>
           <h3>How the result was calculated</h3>
@@ -144,6 +145,17 @@
         </div>
         <div class="separate-note"><strong>Processing is assessed separately.</strong> NOVA describes food processing and does not change this nutrition result.</div>
         <p class="disclaimer">This educational result is not medical advice or an official Nutri-Score label. It does not account for portion size, allergies, or individual dietary needs.</p>
+      </section>
+
+      <section id="saved-products" class="panel saved-panel" aria-labelledby="saved-title">
+        <div class="saved-heading">
+          <div><p class="step-label">ON THIS DEVICE</p><h2 id="saved-title">Saved products</h2></div>
+          <button id="clear-products" class="text-button" type="button" hidden>Clear all</button>
+        </div>
+        <p id="storage-note" class="storage-note">Your saved products stay in this browser on this device. They are not synced or uploaded.</p>
+        <p id="storage-error" class="form-error" role="alert" hidden></p>
+        <p id="empty-products" class="empty-products">No saved products yet.</p>
+        <ul id="product-list" class="product-list"></ul>
       </section>
 
       <footer class="page-footer">

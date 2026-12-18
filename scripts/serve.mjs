@@ -5,6 +5,7 @@ import { extname, resolve, sep } from "node:path";
 const root = process.cwd();
 const files = new Map([
   ["/", "index.html"], ["/index.html", "index.html"], ["/app.js", "app.js"],
+  ["/product-store.js", "product-store.js"],
   ["/styles.css", "styles.css"], ["/manifest.webmanifest", "manifest.webmanifest"],
   ["/service-worker.js", "service-worker.js"], ["/icon.svg", "icon.svg"], ["/icon-192.png", "icon-192.png"], ["/icon-512.png", "icon-512.png"],
   ["/dist/nutri-score.js", "dist/nutri-score.js"], ["/dist/types.js", "dist/types.js"]
