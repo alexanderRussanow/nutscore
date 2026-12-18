@@ -1,5 +1,5 @@
-const CACHE_NAME = "nutscore-shell-v5";
-const APP_FILES = ["", "index.html", "app.js", "product-store.js", "styles.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "dist/nutri-score.js", "dist/types.js"]
+const CACHE_NAME = "nutscore-shell-v6";
+const APP_FILES = ["", "index.html", "app.js", "product-store.js", "styles.css?v=5", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "dist/nutri-score.js", "dist/types.js"]
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {
