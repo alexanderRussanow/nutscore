@@ -177,6 +177,8 @@ h2 { font-size: 22px; letter-spacing: -.035em; margin: 0; }
 .field input, .field select { min-height: 50px; border-radius: 12px; }
 .field-wide .field-help { max-width: 62ch; }
 .primary-button { min-height: 56px; border-radius: 13px; }
+.scan-actions { align-items: stretch; }
+.scan-actions > .scan-primary, .scan-actions > .photo-picker { height: 56px; min-height: 56px; margin: 0; align-self: stretch; }
 .saved-panel { margin-bottom: 4px; }
 .product-list li { min-height: 58px; padding: 13px 15px; }
 .page-footer { align-items: center; padding-top: 25px; }
