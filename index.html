@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <meta name="description" content="Understand a packaged food's nutrition label with a transparent, category-aware nutrition score." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Nutscore — Nutrition, made clear</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Nutscore home">
+        <img src="/icon.svg" alt="" width="34" height="34" />
+        <span>nutscore</span>
+      </a>
+      <button id="install-button" class="quiet-button" type="button" hidden>Install app</button>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">PACKAGED FOOD · EU</p>
+        <h1 id="page-title">Nutrition,<br /><span>made clear.</span></h1>
+        <p class="intro-copy">Enter the values from a product label to see a transparent, category-aware nutrition result.</p>
+        <p class="manual-note"><span class="note-dot"></span>Manual entry preview · Camera and barcode scanning are coming later</p>
+      </section>
+
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div>
+            <p class="step-label">PRODUCT LABEL</p>
+            <h2 id="form-title">Add nutrition values</h2>
+          </div>
+          <span class="unit-chip" id="unit-chip">per 100 g</span>
+        </div>
+
+        <form id="nutrition-form">
+          <div class="form-grid product-fields">
+            <label class="field field-wide" for="product-name">
+              <span>Product name <span class="optional">Optional</span></span>
+              <input id="product-name" name="productName" type="text" autocomplete="off" placeholder="e.g. Plain Greek yogurt" maxlength="80" />
+            </label>
+            <label class="field field-wide" for="category">
+              <span>Product category</span>
+              <select id="category" name="category">
+                <option value="general_food">General food</option>
+                <option value="cheese">Cheese</option>
+                <option value="red_meat">Red meat</option>
+                <option value="fats_oils_nuts_seeds">Fats, oils, nuts and seeds</option>
+                <option value="beverage">Beverage</option>
+              </select>
+            </label>
+          </div>
+
+          <label id="water-option" class="check-row" for="is-water" hidden>
+            <input id="is-water" name="isWater" type="checkbox" />
+            <span><strong>This is plain water</strong><small>Water receives the dedicated beverage grade.</small></span>
+          </label>
+
+          <p id="water-hint" class="inline-hint" hidden>Plain water does not need nutrition values for this result.</p>
+
+          <fieldset id="nutrient-fields" class="nutrient-fields">
+            <legend class="sr-only">Nutrition values</legend>
+            <div class="form-grid">
+              <label class="field" for="energy-kj">
+                <span>Energy <span class="required-mark" data-required-for="energyKj">Required</span></span>
+                <span class="input-with-unit"><input id="energy-kj" name="energyKj" type="number" min="0" max="4000" step="any" inputmode="decimal" /><span>kJ</span></span>
+              </label>
+              <label class="field" for="total-fat">
+                <span>Total fat <span class="required-mark" data-required-for="totalFatG">Required for fats</span></span>
+                <span class="input-with-unit"><input id="total-fat" name="totalFatG" type="number" min="0" max="100" step="any" inputmode="decimal" /><span>g</span></span>
+              </label>
+              <label class="field" for="saturated-fat">
+                <span>Saturated fat <span class="required-mark" data-required-for="saturatedFatG">Required</span></span>
+                <span class="input-with-unit"><input id="saturated-fat" name="saturatedFatG" type="number" min="0" max="100" step="any" inputmode="decimal" required /><span>g</span></span>
+              </label>
+              <label class="field" for="sugars">
+                <span>Sugars <span class="required-mark" data-required-for="sugarsG">Required</span></span>
+                <span class="input-with-unit"><input id="sugars" name="sugarsG" type="number" min="0" max="100" step="any" inputmode="decimal" required /><span>g</span></span>
+              </label>
+              <label class="field" for="carbohydrates">
+                <span>Carbohydrates <span class="optional">Optional</span></span>
+                <span class="input-with-unit"><input id="carbohydrates" name="carbohydratesG" type="number" min="0" max="100" step="any" inputmode="decimal" /><span>g</span></span>
+              </label>
+              <label class="field" for="protein">
+                <span>Protein <span class="optional">Optional</span></span>
+                <span class="input-with-unit"><input id="protein" name="proteinG" type="number" min="0" max="100" step="any" inputmode="decimal" /><span>g</span></span>
+              </label>
+              <label class="field" for="salt">
+                <span>Salt <span class="required-mark" data-required-for="saltG">Required</span></span>
+                <span class="input-with-unit"><input id="salt" name="saltG" type="number" min="0" max="100" step="any" inputmode="decimal" required /><span>g</span></span>
+              </label>
+              <label class="field" for="fibre">
+                <span>Fibre <span class="optional">Optional</span></span>
+                <span class="input-with-unit"><input id="fibre" name="fibreG" type="number" min="0" max="100" step="any" inputmode="decimal" /><span>g</span></span>
+              </label>
+              <label class="field field-wide" for="fruit-share">
+                <span>Fruit, vegetable and legume share <span class="optional">Optional</span></span>
+                <span class="input-with-unit"><input id="fruit-share" name="fruitVegetableLegumePercent" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Enter a percentage from the ingredient data" /><span>%</span></span>
+                <small class="field-help">Use ingredient information to provide this percentage. It is not inferred from the product name.</small>
+              </label>
+            </div>
+
+            <label id="sweetener-option" class="check-row" for="sweetener">
+              <input id="sweetener" name="containsNonNutritiveSweetener" type="checkbox" />
+              <span><strong>Contains a non-nutritive sweetener</strong><small>For example, aspartame, sucralose or stevia.</small></span>
+            </label>
+          </fieldset>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+          <button class="primary-button" type="submit">Calculate nutrition result <span aria-hidden="true">→</span></button>
+          <p class="privacy-note">Your entries stay in this browser session and are not uploaded or saved.</p>
+        </form>
+      </section>
+
+      <section id="result" class="panel result-panel" aria-labelledby="result-title" aria-live="polite" hidden>
+        <div class="result-topline">
+          <p class="step-label">YOUR RESULT</p>
+          <button id="edit-button" class="text-button" type="button">Edit values</button>
+        </div>
+        <div class="result-main">
+          <div id="grade-mark" class="grade-mark" aria-label="Nutrition grade">
+            <span id="grade-letter">—</span>
+          </div>
+          <div class="result-summary">
+            <h2 id="result-title">Nutrition grade</h2>
+            <p id="product-result-name" class="product-result-name"></p>
+            <p id="grade-description" class="grade-description"></p>
+          </div>
+          <div class="score-block"><strong id="score-value">—</strong><span>/100</span><small>Grade band</small></div>
+        </div>
+        <div id="status-banner" class="status-banner"></div>
+        <div id="result-errors" class="result-errors" hidden></div>
+        <div id="result-details" class="result-details" hidden>
+          <h3>How the result was calculated</h3>
+          <p id="raw-score" class="raw-score"></p>
+          <div class="points-columns">
+            <div><h4>Points to limit <span id="negative-total"></span></h4><ul id="negative-points"></ul></div>
+            <div><h4>Points to encourage <span id="positive-total"></span></h4><ul id="positive-points"></ul></div>
+          </div>
+          <ul id="explanations" class="explanation-list"></ul>
+        </div>
+        <div class="separate-note"><strong>Processing is assessed separately.</strong> NOVA describes food processing and does not change this nutrition result.</div>
+        <p class="disclaimer">This educational result is not medical advice or an official Nutri-Score label. It does not account for portion size, allergies, or individual dietary needs.</p>
+      </section>
+
+      <footer class="page-footer">
+        <span>Nutscore preview · Nutrition Engine 0.1.1</span>
+        <a href="https://www.santepubliquefrance.fr/en/Nutri-Score" target="_blank" rel="noreferrer">Method reference <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

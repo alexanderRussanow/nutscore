@@ -1,12 +1,14 @@
 # Nutrition Scanner — Nutrition Engine
 
-An English-first, EU packaged-food nutrition scoring engine in TypeScript. This is the first MVP slice: deterministic calculations and data-quality handling, before the barcode, camera, Android-friendly PWA, or Open Food Facts integration.
+An English-first, EU packaged-food nutrition engine and installable mobile PWA shell. The interface accepts manual nutrition-label entry; barcode, camera, and Open Food Facts integration remain future work.
 
 ## Scope
 
 - Implements the published Nutri-Score 2023 reference point method for general foods, cheese, red meat, fats/oils/nuts/seeds, and beverages.
 - Returns the category, component points, raw score, grade, status, calculation explanations, and algorithm version.
 - Keeps NOVA and ingredient interpretation outside the nutrition formula. They are not inferred by this engine.
+- Provides a mobile-first PWA shell that can be installed and used offline after its first load. Product data entered into the form is not stored or transmitted.
+- Records the accepted architectural decisions and implementation sequence in [`docs/adr/`](docs/adr/) and [`docs/PLAN.md`](docs/PLAN.md).
 - Uses packaged-food examples representative of EU labels (yogurt, wholegrain bread, cola, olive oil, cheese, and beef). Fixture values are illustrative, not product claims.
 
 ## Important distinction: reference grade and app score
@@ -51,9 +53,13 @@ Requires Node.js 18+.
 
 ```sh
 npm install
+npm run build
+npm start
 npm test
 npm run typecheck
 ```
+
+Open `http://localhost:4173` after starting the local server. On Android Chrome, use the browser menu's **Install app** action after the first page load. The PWA currently supports manual entry only.
 
 Use the library:
 

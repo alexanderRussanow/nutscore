@@ -1,0 +1,68 @@
+# Nutrition Scanner — application plan
+
+## Product direction
+
+- **Audience:** Adults shopping for packaged food in the EU.
+- **Default language:** English. Label recognition may support other EU languages later.
+- **First device target:** Android-friendly, installable PWA.
+- **Nutrition method:** Deterministic, category-specific Nutri-Score 2023 reference calculations with transparent points and data status.
+- **Separate analysis:** NOVA and ingredient insights never alter the nutrition score.
+
+## Milestones
+
+### 1. Nutrition Engine — complete
+
+- Implement category rules for general foods, cheese, red meat, fats/oils/nuts/seeds, beverages, and water.
+- Return raw points, grade, five-band display anchor, explanations, data status, and algorithm version.
+- Reject invalid values and identify incomplete optional inputs as provisional.
+- Keep NOVA outside the calculation.
+
+### 2. Reference fixtures and continuous checks — complete
+
+- Cover yogurt, wholegrain bread, cola, olive oil, cheese, beef, sweetened drinks, and water.
+- Cover threshold boundaries, category exceptions, missing data, contradictory values, and grade mapping.
+- Run tests, type checking, and dependency audit in GitHub Actions for pushes and pull requests.
+
+### 3. Manual-entry PWA shell — prototype
+
+- English, mobile-first nutrition form with category-aware required fields.
+- Show grade, display-band anchor, raw score, component points, and data-quality status.
+- Support install metadata and offline caching of the app shell.
+- Do not save or transmit product values.
+
+### 4. Method validation and product data contracts — next
+
+- Cross-check every category and boundary against official worked examples/calculator outputs.
+- Create a larger reviewed EU packaged-food fixture set with source, market, label date, category rationale, and expected result.
+- Define confidence, provenance, user confirmation, and correction fields before OCR or catalogue results enter the engine.
+- Review exact category assignment and ingredient-derived fruit/vegetable/legume calculations.
+
+### 5. Barcode catalogue integration — planned
+
+- Add Open Food Facts lookup behind a small adapter.
+- Preserve the source and retrieval timestamp for each returned value.
+- Validate catalogue data through the engine's existing rules and keep missing values explicit.
+- Allow the user to confirm or correct a product match and nutrition panel.
+
+### 6. Camera and OCR — planned
+
+- Add camera capture for supported devices, with manual image selection as a fallback.
+- Extract label fields with per-field confidence and units.
+- Require user review of uncertain values before scoring.
+- Keep OCR and any later AI assistance outside the deterministic scoring implementation.
+
+### 7. Ingredient insights and NOVA — planned
+
+- Treat allergen declarations, ingredient observations, and NOVA as separate outputs.
+- Do not label an ingredient or additive as harmful based only on its presence.
+- Track evidence and confidence for every interpretation.
+
+### 8. Release hardening — planned
+
+- Check accessibility, keyboard use, small-screen layout, offline behavior, and Android installation.
+- Add privacy and data-retention decisions before adding accounts, analytics, or cloud sync.
+- Review localization, legal wording, and any official-label/trademark constraints before public launch.
+
+## Current prototype boundary
+
+The app is currently a manual-entry PWA shell connected to the engine. It has no barcode catalogue, camera/OCR, account, cloud sync, product history, personalized health advice, or automatic NOVA classification.
