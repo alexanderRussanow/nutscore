@@ -1,49 +1,40 @@
-# AI label-reading integration boundary
+# Camera and AI label reading
 
-## Current state
+## Current implementation
 
-There is no AI provider configured and no AI request in the app. Manual product records are stored in IndexedDB on the current device only.
+- The user can open the live rear camera or choose a photo, then preview and replace it.
+- Images are resized to at most 2,000 pixels on the longest side and re-encoded as JPEG in the browser. The app does not persist the image.
+- The photo is sent only after the user presses **Read label with AI**. The server supports one configured provider at a time: `AI_PROVIDER=google` or `AI_PROVIDER=openai`.
+- The API key remains in the Node server's environment (`GEMINI_API_KEY` or `OPENAI_API_KEY`). It is never sent to the PWA.
+- Both adapters request structured JSON with values, the per-100 g/ml/portion basis, per-field confidence and short evidence text. The server checks supported units and numeric ranges.
+- Extracted values are drafts. The user can edit them, must resolve unit-basis/category mismatches, and must submit the ordinary form before the Nutri-Score engine runs.
+- A confirmed history entry stores the numeric values, source, confidence/evidence metadata, and result in on-device IndexedDB. It does not store the image.
+- Without a configured provider, capture, preview, manual entry, scoring, and local history still work; AI reading is disabled.
 
-## Intended data flow
+## Local provider setup
 
-1. The user explicitly chooses a label photo and taps **Read label**.
-2. The PWA sends the image to a same-origin backend endpoint over HTTPS. The browser never receives an AI provider secret.
-3. A provider adapter returns candidate nutrient values, recognized units, confidence per field, and evidence text/crops. It may also return a tentative category, but category remains user-confirmable.
-4. The UI pre-fills the form and highlights uncertain fields. No score is calculated until the user confirms the values.
-5. Existing validation runs, then the deterministic Nutri-Score engine calculates and explains the result.
-6. Only a user-confirmed record is written to the device database. Images are discarded after extraction unless a later, explicit product decision says otherwise.
+1. Copy `.env.example` to `.env` in the repository root.
+2. Set `AI_PROVIDER=google` or `AI_PROVIDER=openai`.
+3. Add that provider's API key in the matching variable. Keep `.env` private and never commit it.
+4. Optionally set the provider model variable; defaults are in `.env.example`.
+5. Run `npm start` and open the local address. Provider settings are server-side.
 
-## Authentication distinction
+The provider APIs are called from the Node server. Google uses the Gemini `generateContent` image input and structured JSON schema. OpenAI uses the Responses API image input and strict JSON schema. See [Gemini image input](https://ai.google.dev/gemini-api/docs/get-started), [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output), and [OpenAI image input](https://developers.openai.com/api/docs/guides/images-vision).
 
-- **Nutscore sign-in:** OAuth2/OpenID Connect with authorization-code + PKCE may be used if we later add cloud sync or user accounts. It authorizes access to Nutscore data.
-- **AI API authentication:** the app's backend authenticates to the selected provider using its server-side secret or service identity. It authorizes the app to consume provider capacity. It is not the user's ChatGPT/Google login.
-- Putting an AI API key or reusable OAuth client secret in a PWA is not an acceptable production design. A user-specific OAuth flow is only an option if the selected provider explicitly offers it for third-party apps.
+## Authentication and OAuth2
 
-## Provider-neutral response contract (planned)
+- **Nutscore sign-in:** OAuth2/OpenID Connect with authorization-code + PKCE may be used if we later add accounts or cloud sync. It authorizes access to Nutscore data.
+- **AI API authentication:** the Node server calls the selected model provider using its server-side key. It is not the user's ChatGPT/Google login. The provider adapter hides differences so the UI does not need to know which vendor is configured.
+- Do not embed an API key or reusable OAuth client secret in a PWA. OpenAI's [API key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety) says not to ship a key in a mobile app. Google documents keeping Gemini credentials as server-side secrets in its [AI Studio app flow](https://ai.google.dev/gemini-api/docs/aistudio-build-mode).
 
-```json
-{
-  "fields": {
-    "energyKj": { "value": 250, "unit": "kJ/100g", "confidence": 0.98, "evidence": "Energy 250 kJ" },
-    "sugarsG": { "value": 4, "unit": "g/100g", "confidence": 0.93, "evidence": "of which sugars 4 g" }
-  },
-  "categoryCandidate": { "value": "general_food", "confidence": 0.72 },
-  "warnings": []
-}
-```
+## Hosting note
 
-The exact schema must include units and distinguish `per 100 g`, `per 100 ml`, and per-portion values; reject unknown units, non-finite numbers, and unsupported fields. Each field is independently reviewable. The model output is untrusted input and never becomes a score directly.
+GitHub Pages serves static HTML, CSS, and JavaScript. It cannot run this repository's `/api/labels/extract` Node endpoint or hold the server-side model key. To use camera plus AI from a phone, deploy the Node app and its API together on an HTTPS Node host connected to this GitHub repository. Hosting only the static page would provide the camera UI and manual scoring but not AI extraction.
 
-## Decisions required before enabling a remote AI call
+## Before opening to the public
 
-- Select model provider and backend host; configure a server-side secret, usage budget, and rate limit.
-- Decide image consent copy, deletion timing, provider retention settings, and privacy documentation.
-- Test recognition on multilingual EU nutrition tables and package the reviewed results as fixtures.
-- Add request-size/type validation and abuse protection to the endpoint.
-
-## Provider security references
-
-- OpenAI says not to embed an API key in an application such as a mobile app and recommends keeping it in a server-side environment: [API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
-- Gemini API access uses a project API key; Google AI Studio's app flow places the key in a server-side secret rather than browser code: [Gemini API getting started](https://ai.google.dev/gemini-api/docs/get-started), [AI Studio server-side secret handling](https://ai.google.dev/gemini-api/docs/aistudio-build-mode).
-
-These are examples, not a provider choice. Authentication options and terms must be rechecked for the provider selected for production.
+- Configure the key as a host environment secret, never in the repository.
+- Set a cost budget and request limits; the server currently rejects large images and applies a small in-memory per-IP rate limit suitable for a prototype, not a multi-instance production security layer.
+- Review each provider's image handling and data-retention terms, then publish clear consent and privacy wording.
+- Test recognition on real multilingual EU labels, glare/blur, per-portion panels, multiple tables, and category-specific products. Never treat model confidence as proof that a field is correct.
+- Add stronger hosted rate limiting, authentication or abuse controls, and monitoring before public use.

@@ -1,15 +1,16 @@
 # Nutrition Scanner — Nutrition Engine
 
-An English-first, EU packaged-food nutrition engine and installable mobile PWA shell. The interface accepts manual nutrition-label entry; barcode, camera, and Open Food Facts integration remain future work.
+An English-first EU packaged-food nutrition scanner. The mobile-first PWA can capture or choose a label photo, ask a configured Google or OpenAI vision model for draft field values, and pass user-reviewed values to the local deterministic nutrition engine.
 
 ## Scope
 
 - Implements the published Nutri-Score 2023 reference point method for general foods, cheese, red meat, fats/oils/nuts/seeds, and beverages.
 - Returns the category, component points, raw score, grade, status, calculation explanations, and algorithm version.
 - Keeps NOVA and ingredient interpretation outside the nutrition formula. They are not inferred by this engine.
-- Provides a mobile-first PWA shell that can be installed and used offline after its first load. Products are saved only after an explicit action and remain in this device's IndexedDB.
+- Provides a mobile-first PWA with live camera capture, image selection, and on-device preview. Photos are sent to the configured AI provider only after the user taps **Read label with AI**.
+- Saves confirmed product values only after an explicit action, in this device's IndexedDB. Photos are not stored in product history.
 - Records the accepted architectural decisions and implementation sequence in [`docs/adr/`](docs/adr/) and [`docs/PLAN.md`](docs/PLAN.md).
-- Documents a provider-neutral AI label-reading boundary in [`docs/AI-INTEGRATION.md`](docs/AI-INTEGRATION.md); no AI service or cloud sync is active yet.
+- Documents the Google/OpenAI provider adapter and AI review boundary in [`docs/AI-INTEGRATION.md`](docs/AI-INTEGRATION.md).
 - Documents the official-method cross-check, known formula correction, fixture provenance, and remaining calculator parity work in [`docs/METHOD-VALIDATION.md`](docs/METHOD-VALIDATION.md).
 - Uses packaged-food examples representative of EU labels (yogurt, wholegrain bread, cola, olive oil, cheese, and beef). Fixture values are illustrative, not product claims.
 
@@ -47,6 +48,7 @@ All nutrient amounts must be finite and non-negative. Current broad upper bounds
 - A missing optional field yields a partial provisional calculation. Downstream UI must display its status and avoid presenting it as final.
 - `verified` currently means internally complete and valid input only, not verified provenance. Saved manual entries record source, timestamp, and user confirmation; future OCR must also record confidence and evidence for each field.
 - Saved products remain on this device only. They are not synced and can be removed by clearing this browser's storage.
+- AI image reading requires a server-side provider key and network access. The photo reader proposes fields; it does not calculate the nutrition score.
 - NOVA requires ingredient and processing evidence. It is deliberately absent from the Nutrition Score.
 - The fixed 0–100 anchors communicate grade bands only; they do not imply fine-grained precision.
 
@@ -62,7 +64,9 @@ npm test
 npm run typecheck
 ```
 
-Open `http://localhost:4173` after starting the local server. On Android Chrome, use the browser menu's **Install app** action after the first page load. The PWA supports manual entry, optional local history, and offline access after the first load.
+To enable photo reading locally, copy `.env.example` to `.env`, choose `AI_PROVIDER=google` or `AI_PROVIDER=openai`, and add the matching API key to that local file. Never commit `.env`. Without a provider key, camera capture, preview, manual entry, scoring, and local history still work; AI reading stays disabled.
+
+Open `http://localhost:4173` after starting the local server. On Android Chrome, use the browser menu's **Install app** action after deploying to an HTTPS address. Camera access requires a secure context; localhost works for desktop development, but a phone needs the deployed HTTPS address. After its first load, the PWA shell and local history work offline; AI reading requires a network connection.
 
 Use the library:
 
@@ -89,9 +93,9 @@ const result = calculateNutrition({
 - [Official conditions of use and calculation tables (English, 22 December 2023 PDF)](https://www.health.belgium.be/sites/default/files/uploads/fields/fpshealth_theme_file/22122023cou_en.pdf)
 - [Santé publique France — beverage algorithm update report (2023 PDF)](https://www.santepubliquefrance.fr/sites/default/files/rdd/document/Update%20report%20beverages_31%2001%202023-VOTED.pdf)
 
-## Planned next slices
+## Next slices
 
-1. Expand reference fixtures and independently cross-check every category and boundary against official worked examples/calculator outputs.
-2. Add explicit data provenance and confidence metadata for barcode/OCR/manual inputs.
-3. Add a thin English PWA shell, designed for Android, while keeping scoring deterministic and server/UI independent.
-4. Add barcode lookup and camera/OCR only after the engine and its data contracts are stable.
+1. Enable and manually run the prepared GitHub Pages workflow for a public HTTPS camera/manual-scoring preview; see [hosting notes](docs/HOSTING.md).
+2. Deploy the Node server separately with provider credentials kept in host environment secrets to enable AI label reading.
+3. Expand reference fixtures and independently cross-check categories and thresholds against official worked examples.
+4. Add barcode lookup after the data contract and hosting path are stable.

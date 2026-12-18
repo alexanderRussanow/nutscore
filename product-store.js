@@ -57,7 +57,8 @@ export async function saveProduct(product) {
     category: product.category,
     nutrients: structuredClone(product.nutrients),
     result: structuredClone(product.result),
-    source: "manual_entry",
+    source: product.source ?? "manual_entry",
+    extraction: product.extraction ? structuredClone(product.extraction) : null,
     confirmedByUser: true,
     savedAt: new Date().toISOString()
   };

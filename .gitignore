@@ -2,3 +2,7 @@ node_modules/
 dist/
 coverage/
 .DS_Store
+.env
+_site/
+.env.*
+!.env.example

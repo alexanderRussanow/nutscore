@@ -23,7 +23,7 @@
 - Cover threshold boundaries, category exceptions, missing data, contradictory values, and grade mapping.
 - Run tests, type checking, and dependency audit in GitHub Actions for pushes and pull requests.
 
-### 3. Manual-entry PWA shell — prototype
+### 3. Manual-entry PWA shell — implemented prototype
 
 - English, mobile-first nutrition form with category-aware required fields.
 - Show grade, display-band anchor, raw score, component points, and data-quality status.
@@ -48,14 +48,15 @@
 - Allow the user to confirm or correct a product match and nutrition panel.
 - Decide whether an optional account/cloud sync is needed; local device storage is the current default.
 
-### 6. Camera and OCR — planned
+### 6. Camera and AI label reading — implemented locally
 
-- Add camera capture for supported devices, with manual image selection as a fallback.
-- Extract label fields with per-field confidence and units.
-- Require user review of uncertain values before scoring.
-- Keep OCR and any later AI assistance outside the deterministic scoring implementation.
-- Send images only through a server-side provider adapter after explicit user action; provider and backend are not selected yet.
-- Keep provider secrets off the PWA. OAuth2 for Nutscore account access is separate from AI API authentication.
+- Capture a photo with the live camera or image picker, preview and replace it.
+- Offer Google or OpenAI via one server-side adapter; one provider is selected in server environment settings.
+- Extract label fields with per-field confidence, evidence, and unit basis.
+- Require user review of values and category/unit match before scoring.
+- Keep image files out of local product history and provider secrets off the PWA.
+- Camera works from a secure context; the live camera still needs browser permission and HTTPS on a phone.
+- AI adapters are implemented, but extraction requires a provider key in the Node server environment. A production Node host is not configured.
 
 ### 7. Ingredient insights and NOVA — planned
 
@@ -71,4 +72,4 @@
 
 ## Current prototype boundary
 
-The app is currently a manual-entry PWA shell connected to the engine, with optional device-local product history. It has no barcode catalogue, camera/OCR, AI provider, account, cloud sync, personalized health advice, or automatic NOVA classification.
+The app is currently a camera/manual-entry PWA connected to the engine, with optional device-local product history and Google/OpenAI server adapters. Actual AI reading requires a server key and a hosted HTTPS deployment. It has no barcode catalogue, account, cloud sync, personalized health advice, or automatic NOVA classification.

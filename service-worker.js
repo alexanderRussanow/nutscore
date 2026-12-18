@@ -1,7 +1,6 @@
-const CACHE_NAME = "nutscore-shell-v2";
-const APP_FILES = [
-  "/", "/app.js", "/product-store.js", "/styles.css", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/dist/nutri-score.js", "/dist/types.js"
-];
+const CACHE_NAME = "nutscore-shell-v4";
+const APP_FILES = ["", "index.html", "app.js", "product-store.js", "styles.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "dist/nutri-score.js", "dist/types.js"]
+  .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));

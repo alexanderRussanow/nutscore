@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f7f2" />
     <meta name="description" content="Understand a packaged food's nutrition label with a transparent, category-aware nutrition score." />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
     <title>Nutscore — Nutrition, made clear</title>
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Nutscore home">
-        <img src="/icon.svg" alt="" width="34" height="34" />
+      <a class="brand" href="./" aria-label="Nutscore home">
+        <img src="./icon.svg" alt="" width="34" height="34" />
         <span>nutscore</span>
       </a>
       <button id="install-button" class="quiet-button" type="button" hidden>Install app</button>
@@ -23,8 +23,31 @@
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">PACKAGED FOOD · EU</p>
         <h1 id="page-title">Nutrition,<br /><span>made clear.</span></h1>
-        <p class="intro-copy">Enter the values from a product label to see a transparent, category-aware nutrition result.</p>
-        <p class="manual-note"><span class="note-dot"></span>Manual entry preview · Camera and barcode scanning are coming later</p>
+        <p class="intro-copy">Photograph a nutrition label, review the values, and see a transparent nutrition result.</p>
+        <p class="manual-note"><span class="note-dot"></span>AI suggestions are checked by you before scoring.</p>
+      </section>
+
+      <section class="panel scan-panel" aria-labelledby="scan-title">
+        <div class="scan-heading"><div><p class="step-label">START WITH A PHOTO</p><h2 id="scan-title">Scan nutrition label</h2></div><span id="provider-badge" class="provider-badge">Checking AI…</span></div>
+        <p class="scan-copy">Keep the full nutrition table in focus, including its units and the “per 100 g” or “per 100 ml” heading.</p>
+        <div class="scan-actions">
+          <button id="open-camera" class="primary-button scan-primary" type="button">Open camera</button>
+          <label class="secondary-button photo-picker" for="photo-file">Choose a photo<input id="photo-file" type="file" accept="image/*" capture="environment" /></label>
+        </div>
+        <p id="camera-error" class="form-error" role="alert" hidden></p>
+        <div id="camera-stage" class="camera-stage" hidden>
+          <video id="camera-video" autoplay muted playsinline aria-label="Live camera view of the nutrition label"></video>
+          <div class="camera-controls"><button id="take-photo" class="secondary-button" type="button">Take photo</button><button id="close-camera" class="text-button" type="button">Cancel</button></div>
+        </div>
+        <div id="photo-stage" class="photo-stage" hidden>
+          <img id="photo-preview" alt="Preview of the selected nutrition label photo" />
+          <div id="photo-caption" class="photo-caption"></div>
+          <div class="scan-actions"><button id="read-label" class="primary-button scan-primary" type="button" disabled>Read label with AI</button><button id="replace-photo" class="text-button" type="button">Take another photo</button></div>
+        </div>
+        <p id="ai-message" class="ai-message" role="status" aria-live="polite">Your photo stays on this device unless you choose “Read label with AI”. That sends it to the configured AI provider for extraction.</p>
+        <button id="discard-extraction" class="text-button" type="button" hidden>Discard AI suggestions and enter manually</button>
+        <div id="extraction-warning" class="extraction-warning" hidden></div>
+        <p class="scan-privacy">The photo is not saved in your product history. Review every suggested value before calculating.</p>
       </section>
 
       <section class="panel form-panel" aria-labelledby="form-title">
@@ -163,6 +186,6 @@
         <a href="https://www.santepubliquefrance.fr/en/Nutri-Score" target="_blank" rel="noreferrer">Method reference <span aria-hidden="true">↗</span></a>
       </footer>
     </main>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>
