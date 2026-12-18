@@ -78,7 +78,7 @@ export function calculateNutrition(input: NutritionInput): NutritionResult {
   else if (N < 11 || (p.fruitVegetableLegume ?? 0) >= 5) raw = N - P;
   else raw = N - (p.fibre ?? 0) - (p.fruitVegetableLegume ?? 0);
   const resultGrade = grade(input.category, raw);
-  const optionalUnknown = input.fibreG === undefined || input.fruitVegetableLegumePercent === undefined || (input.category !== "beverage" && input.proteinG === undefined);
+  const optionalUnknown = input.fibreG === undefined || input.fruitVegetableLegumePercent === undefined || input.proteinG === undefined;
   explanations.push(`Nutri-Score 2023 category rules: N=${N}, P=${P}, raw score=${raw}${optionalUnknown ? " (partial: unavailable optional components were not scored)" : ""}.`);
   explanations.push(`Display score ${bandAnchor[resultGrade]}/100 is the fixed anchor for grade ${resultGrade}; it is an ordinal product display, not a health-risk estimate.`);
   return { status: optionalUnknown ? "provisional" : "verified", category: input.category, rawScore: raw, grade: resultGrade, score100: bandAnchor[resultGrade], negativePoints: n, positivePoints: p, explanations, errors: [], algorithmVersion: VERSION };

@@ -39,6 +39,11 @@ test("missing optional fibre is provisional and identified as partial", () => {
   assert.ok(result.explanations.some(text => text.includes("partial")));
 });
 
+test("missing beverage protein is also provisional", () => {
+  const { proteinG, ...incomplete } = fixtures.cola;
+  assert.equal(calculateNutrition(incomplete).status, "provisional");
+});
+
 test("contradictory nutrient values are rejected", () => {
   const result = calculateNutrition({ ...fixtures.plainYogurt, saturatedFatG: 2, totalFatG: 1, sugarsG: 8 });
   assert.equal(result.status, "insufficient_data");
