@@ -30,10 +30,12 @@
 - Support install metadata and offline caching of the app shell.
 - Do not save or transmit product values.
 
-### 4. Method validation and product data contracts — next
+### 4. Method validation and product data contracts — in progress
 
-- Cross-check every category and boundary against official worked examples/calculator outputs.
-- Create a larger reviewed EU packaged-food fixture set with source, market, label date, category rationale, and expected result.
+- Cross-check the 2023 category tables and negative-point boundaries against Santé publique France's official English Q&A — threshold test coverage added.
+- Correct the general-food protein rule for N ≥ 11 against the 2023 Q&A.
+- Add illustrative EU label-shaped profiles in [`tests/fixtures/eu-packaged-food-profiles.json`](../tests/fixtures/eu-packaged-food-profiles.json). These are synthetic inputs, not verified market-label claims.
+- Still needed: compare outputs against the official calculator workbook and add source-attributed real/official worked examples with market, label date, category rationale, and expected result.
 - Define confidence, provenance, user confirmation, and correction fields before OCR or catalogue results enter the engine.
 - Review exact category assignment and ingredient-derived fruit/vegetable/legume calculations.
 

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tomato-soup",
+    "profile": "Illustrative EU-style tomato soup label; not a measured branded product.",
+    "market": "EU",
+    "category": "general_food",
+    "input": { "energyKj": 180, "totalFatG": 1.2, "saturatedFatG": 0.2, "sugarsG": 4, "carbohydratesG": 5.5, "proteinG": 1.5, "saltG": 0.7, "fibreG": 1.6, "fruitVegetableLegumePercent": 65 },
+    "expected": { "rawScore": 2, "grade": "B", "status": "verified" }
+  },
+  {
+    "id": "canned-lentils",
+    "profile": "Illustrative EU-style canned lentils label; not a measured branded product.",
+    "market": "EU",
+    "category": "general_food",
+    "input": { "energyKj": 450, "totalFatG": 0.8, "saturatedFatG": 0.2, "sugarsG": 1.5, "carbohydratesG": 15, "proteinG": 8, "saltG": 0.6, "fibreG": 6, "fruitVegetableLegumePercent": 80 },
+    "expected": { "rawScore": -5, "grade": "A", "status": "verified" }
+  },
+  {
+    "id": "strawberry-yogurt-drink",
+    "profile": "Illustrative EU-style fermented milk drink label; not a measured branded product.",
+    "market": "EU",
+    "category": "beverage",
+    "input": { "energyKj": 300, "totalFatG": 1.5, "saturatedFatG": 1.2, "sugarsG": 8.5, "carbohydratesG": 9, "proteinG": 3.2, "saltG": 0.1, "fibreG": 0.1, "fruitVegetableLegumePercent": 50 },
+    "expected": { "rawScore": 5, "grade": "C", "status": "verified" }
+  },
+  {
+    "id": "soy-drink",
+    "profile": "Illustrative EU-style fortified soy drink label; not a measured branded product.",
+    "market": "EU",
+    "category": "beverage",
+    "input": { "energyKj": 250, "totalFatG": 1.8, "saturatedFatG": 0.3, "sugarsG": 2, "carbohydratesG": 2, "proteinG": 3.4, "saltG": 0.1, "fibreG": 0.6, "fruitVegetableLegumePercent": 0 },
+    "expected": { "rawScore": -1, "grade": "B", "status": "verified" }
+  },
+  {
+    "id": "butter",
+    "profile": "Illustrative EU-style butter label; not a measured branded product.",
+    "market": "EU",
+    "category": "fats_oils_nuts_seeds",
+    "input": { "energyKj": 3000, "totalFatG": 82, "saturatedFatG": 54, "sugarsG": 0.5, "carbohydratesG": 0.5, "proteinG": 0.5, "saltG": 1.5, "fibreG": 0, "fruitVegetableLegumePercent": 0 },
+    "expected": { "rawScore": 27, "grade": "E", "status": "verified" }
+  },
+  {
+    "id": "cooking-cream",
+    "profile": "Illustrative EU-style added cooking cream label; not a measured branded product.",
+    "market": "EU",
+    "category": "fats_oils_nuts_seeds",
+    "input": { "energyKj": 1200, "totalFatG": 30, "saturatedFatG": 20, "sugarsG": 3, "carbohydratesG": 3, "proteinG": 2, "saltG": 0.1, "fibreG": 0, "fruitVegetableLegumePercent": 0 },
+    "expected": { "rawScore": 16, "grade": "D", "status": "verified" }
+  }
+]

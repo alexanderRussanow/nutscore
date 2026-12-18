@@ -1,6 +1,6 @@
 import type { Category, Grade, NutritionInput, NutritionResult } from "./types.js";
 
-const VERSION = "nutri-score-2023-reference/0.1.1" as const;
+const VERSION = "nutri-score-2023-reference/0.1.2" as const;
 const scoreAt = (value: number, thresholds: readonly number[]) => thresholds.filter(t => value > t).length;
 const scoreAtOrAbove = (value: number, thresholds: readonly number[]) => thresholds.filter(t => value >= t).length;
 const steps = (limit: number, step: number) => Array.from({ length: limit }, (_, i) => step * (i + 1));
@@ -72,7 +72,7 @@ export function calculateNutrition(input: NutritionInput): NutritionResult {
   if (isDrink) raw = N - P;
   else if (input.category === "fats_oils_nuts_seeds") raw = N >= 7 ? N - (p.fibre ?? 0) - (p.fruitVegetableLegume ?? 0) : N - P;
   else if (input.category === "cheese") raw = N - P;
-  else if (N < 11 || (p.fruitVegetableLegume ?? 0) >= 5) raw = N - P;
+  else if (N < 11) raw = N - P;
   else raw = N - (p.fibre ?? 0) - (p.fruitVegetableLegume ?? 0);
   const resultGrade = grade(input.category, raw);
   const optionalUnknown = input.fibreG === undefined || input.fruitVegetableLegumePercent === undefined || input.proteinG === undefined;

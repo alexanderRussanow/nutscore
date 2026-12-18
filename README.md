@@ -9,6 +9,7 @@ An English-first, EU packaged-food nutrition engine and installable mobile PWA s
 - Keeps NOVA and ingredient interpretation outside the nutrition formula. They are not inferred by this engine.
 - Provides a mobile-first PWA shell that can be installed and used offline after its first load. Product data entered into the form is not stored or transmitted.
 - Records the accepted architectural decisions and implementation sequence in [`docs/adr/`](docs/adr/) and [`docs/PLAN.md`](docs/PLAN.md).
+- Documents the official-method cross-check, known formula correction, fixture provenance, and remaining calculator parity work in [`docs/METHOD-VALIDATION.md`](docs/METHOD-VALIDATION.md).
 - Uses packaged-food examples representative of EU labels (yogurt, wholegrain bread, cola, olive oil, cheese, and beef). Fixture values are illustrative, not product claims.
 
 ## Important distinction: reference grade and app score
