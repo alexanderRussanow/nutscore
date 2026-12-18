@@ -15,6 +15,7 @@ const fixtures = {
 
 test("representative EU packaged foods use their category rules", () => {
   assert.deepEqual([calculateNutrition(fixtures.plainYogurt).rawScore, calculateNutrition(fixtures.plainYogurt).grade], [-3, "A"]);
+  assert.equal(calculateNutrition(fixtures.plainYogurt).algorithmVersion, "nutri-score-2023-reference/0.1.1");
   assert.deepEqual([calculateNutrition(fixtures.wholegrainBread).rawScore, calculateNutrition(fixtures.wholegrainBread).grade], [1, "B"]);
   assert.deepEqual([calculateNutrition(fixtures.cola).rawScore, calculateNutrition(fixtures.cola).grade], [12, "E"]);
   assert.deepEqual([calculateNutrition(fixtures.oliveOil).rawScore, calculateNutrition(fixtures.oliveOil).grade], [0, "B"]);
@@ -60,4 +61,44 @@ test("beverage 2023 threshold tables include saturated fat and discrete fruit-sh
   const result = calculateNutrition({ category: "beverage", energyKj: 30, saturatedFatG: 1, sugarsG: 0.5, saltG: 0.2, proteinG: 0, fibreG: 0, fruitVegetableLegumePercent: 41 });
   assert.deepEqual(result.negativePoints, { energy: 0, saturatedFat: 0, sugars: 0, salt: 0 });
   assert.equal(result.positivePoints.fruitVegetableLegume, 2);
+});
+
+test("fat-category saturated-fat ratio thresholds are inclusive", () => {
+  const pointsAtRatio = ratio => calculateNutrition({
+    category: "fats_oils_nuts_seeds", totalFatG: 100, saturatedFatG: ratio,
+    sugarsG: 0, saltG: 0, proteinG: 0, fibreG: 0, fruitVegetableLegumePercent: 0
+  }).negativePoints.saturatedFatRatio;
+  assert.deepEqual([pointsAtRatio(9.99), pointsAtRatio(10), pointsAtRatio(16), pointsAtRatio(64)], [0, 1, 2, 10]);
+});
+
+test("high-negative-point rules differ correctly for general foods, cheese, and fats", () => {
+  const general = calculateNutrition({ ...fixtures.wholegrainBread, energyKj: 4000, saturatedFatG: 8.1, totalFatG: 10, sugarsG: 0, saltG: 0, proteinG: 0, fibreG: 0 });
+  assert.equal(general.rawScore, 18);
+  const cheese = calculateNutrition({ ...generalInput(4000, 10, 0), category: "cheese", proteinG: 21 });
+  assert.equal(cheese.rawScore, 12); // N=19 minus all 7 cheese protein points.
+  const oil = calculateNutrition({ category: "fats_oils_nuts_seeds", totalFatG: 100, saturatedFatG: 4, sugarsG: 34.1, saltG: 0, proteinG: 21, fibreG: 0, fruitVegetableLegumePercent: 0 });
+  assert.equal(oil.rawScore, 11); // N>=7 excludes protein points.
+});
+
+function generalInput(energyKj, saturatedFatG, sugarsG) {
+  return { category: "general_food", energyKj, totalFatG: Math.max(saturatedFatG, 10), saturatedFatG, sugarsG, carbohydratesG: 100, saltG: 0, proteinG: 0, fibreG: 0, fruitVegetableLegumePercent: 0 };
+}
+
+test("general-food grade transitions and display anchors are explicit", () => {
+  const cases = [
+    [generalInput(335, 0, 0), 0, "A", 95],
+    [generalInput(336, 0, 0), 1, "B", 82],
+    [generalInput(1006, 0, 0), 3, "C", 67],
+    [generalInput(3351, 1.1, 0), 11, "D", 50],
+    [generalInput(4000, 9.1, 0), 19, "E", 20]
+  ];
+  for (const [input, raw, expectedGrade, anchor] of cases) {
+    const result = calculateNutrition(input);
+    assert.deepEqual([result.rawScore, result.grade, result.score100], [raw, expectedGrade, anchor]);
+  }
+});
+
+test("NOVA or processing is not inferred by the nutrition engine", () => {
+  const result = calculateNutrition(fixtures.plainYogurt);
+  assert.equal("nova" in result, false);
 });

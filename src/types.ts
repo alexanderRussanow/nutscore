@@ -29,5 +29,5 @@ export interface NutritionResult {
   positivePoints?: Record<string, number>;
   explanations: string[];
   errors: string[];
-  algorithmVersion: "nutri-score-2023-reference/0.1.0";
+  algorithmVersion: "nutri-score-2023-reference/0.1.1";
 }

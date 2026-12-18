@@ -1,7 +1,8 @@
 import type { Category, Grade, NutritionInput, NutritionResult } from "./types.js";
 
-const VERSION = "nutri-score-2023-reference/0.1.0" as const;
+const VERSION = "nutri-score-2023-reference/0.1.1" as const;
 const scoreAt = (value: number, thresholds: readonly number[]) => thresholds.filter(t => value > t).length;
+const scoreAtOrAbove = (value: number, thresholds: readonly number[]) => thresholds.filter(t => value >= t).length;
 const steps = (limit: number, step: number) => Array.from({ length: limit }, (_, i) => step * (i + 1));
 const required: Record<Category, (keyof NutritionInput)[]> = {
   general_food: ["energyKj", "saturatedFatG", "sugarsG", "saltG"], cheese: ["energyKj", "saturatedFatG", "sugarsG", "saltG"],
@@ -40,7 +41,7 @@ export function calculateNutrition(input: NutritionInput): NutritionResult {
   if (input.category === "fats_oils_nuts_seeds") {
     const saturatedEnergy = input.saturatedFatG! * 37;
     n.energyFromSaturatedFat = scoreAt(saturatedEnergy, steps(10, 120));
-    n.saturatedFatRatio = scoreAt(input.saturatedFatG! / input.totalFatG! * 100, [10,16,22,28,34,40,46,52,58,64]);
+    n.saturatedFatRatio = scoreAtOrAbove(input.saturatedFatG! / input.totalFatG! * 100, [10,16,22,28,34,40,46,52,58,64]);
   } else if (isDrink) {
     n.energy = scoreAt(input.energyKj!, [30,90,150,210,240,270,300,330,360,390]);
     n.saturatedFat = scoreAt(input.saturatedFatG!, steps(10, 1));
@@ -50,12 +51,8 @@ export function calculateNutrition(input: NutritionInput): NutritionResult {
     n.saturatedFat = scoreAt(input.saturatedFatG!, steps(10, 1));
     n.sugars = scoreAt(input.sugarsG!, [3.4,6.8,10,14,17,20,24,27,31,34,37,41,44,48,51]);
   }
-  if (!isDrink) { /* General and fats use the same sugar/salt scales. */ }
-  if (input.category === "fats_oils_nuts_seeds" || isDrink) {
-    // Both special categories retain the updated general-food salt thresholds.
-    n.salt = scoreAt(input.saltG!, steps(20, 0.2));
-    if (input.category === "fats_oils_nuts_seeds") n.sugars = scoreAt(input.sugarsG!, [3.4,6.8,10,14,17,20,24,27,31,34,37,41,44,48,51]);
-  } else n.salt = scoreAt(input.saltG!, steps(20, 0.2));
+  n.salt = scoreAt(input.saltG!, steps(20, 0.2));
+  if (input.category === "fats_oils_nuts_seeds") n.sugars = scoreAt(input.sugarsG!, [3.4,6.8,10,14,17,20,24,27,31,34,37,41,44,48,51]);
   if (isDrink && input.containsNonNutritiveSweetener) n.nonNutritiveSweetener = 4;
   const N = Object.values(n).reduce((a,b) => a+b, 0);
 
